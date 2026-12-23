@@ -1,2 +1,108 @@
 # rpi-gitops
-Gitops ArgoCD for raspberry pi
+
+Applications du Raspberry Pi (`ssh.coak.fr`), déployées par **Argo CD** sur **k3s**.
+
+Le socle n'est pas ici : système, pare-feu, k3s, Argo CD et l'application racine sont installés par Ansible
+depuis [Format-Server](https://github.com/Baptiste-Ferrand/Format-Server).
+
+| Outil | Responsabilité |
+|---|---|
+| Ansible ([Format-Server](https://github.com/Baptiste-Ferrand/Format-Server)) | Raspberry Pi, k3s, Traefik, Argo CD, application racine `root` |
+| Argo CD (ce dépôt) | Applications et leurs dépendances dans Kubernetes |
+
+Interface Argo CD : <https://argocd.coak.fr>
+
+## Fonctionnement
+
+L'application racine `root`, créée par Ansible, lit le dossier [`apps/`](apps/) de la branche `main` :
+**chaque fichier = une Application Argo CD** (« app of apps »). Synchronisation automatique, avec suppression
+des ressources retirées du dépôt (`prune`) et correction des modifications faites à la main (`selfHeal`).
+
+> **Une fusion sur `main` est un déploiement.** Argo CD relit le dépôt toutes les 3 minutes environ.
+
+## Arborescence
+
+```
+apps/          1 fichier = 1 Application Argo CD (lu par l'app racine)
+platform/      réglages (values) des charts Helm externes : sealed-secrets, image-updater, monitoring
+workloads/     applications maison, en Kustomize (un dossier par application)
+scripts/       validate.sh : validation, identique en local et en CI
+```
+
+## Workflow
+
+1. Branche de travail depuis `main`.
+2. Valider en local : `./scripts/validate.sh`
+3. Pull Request vers `main` : la CI ([`ci.yml`](.github/workflows/ci.yml)) lance la même validation.
+4. Fusion : Argo CD déploie.
+
+`validate.sh` vérifie :
+
+- le format YAML (`yamllint`) ;
+- que chaque dossier Kustomize se construit (`kustomize build`) ;
+- les manifestes avec les schémas de la version de k3s et des CRD Argo CD / Sealed Secrets (`kubeconform`) ;
+- **qu'aucun `Secret` Kubernetes en clair n'est présent** (fichier ou `secretGenerator`).
+
+Les outils (`kubeconform`, `kustomize`) sont téléchargés en version figée dans `.tools/`, après vérification de leur
+somme SHA-256. `yamllint` est pris dans le `PATH`, sinon lancé via `uvx`.
+
+## Conventions
+
+**Secrets.** Uniquement des `SealedSecret` chiffrés avec `kubeseal` : ils ne sont lisibles que par le contrôleur
+du cluster, le dépôt peut donc rester public. Ne jamais committer de secret en clair, même temporairement :
+l'historique Git le garderait.
+
+**Namespaces.** Un namespace par application, créé par Argo CD (`CreateNamespace=true`).
+
+**Exposition.** Ingress Traefik en HTTPS avec certificat Let's Encrypt :
+
+```yaml
+metadata:
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure
+    traefik.ingress.kubernetes.io/router.tls: "true"
+    traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+```
+
+L'enregistrement DNS du domaine doit exister **avant** la fusion : chaque échec de validation compte dans les
+limites de Let's Encrypt.
+
+**Données.** Les volumes persistants (PVC) portent l'annotation suivante, pour qu'Argo CD ne les supprime jamais,
+même si l'application est retirée du dépôt :
+
+```yaml
+metadata:
+  annotations:
+    argocd.argoproj.io/sync-options: Prune=false,Delete=false
+```
+
+**Application type.** Modèle d'un fichier de `apps/` :
+
+```yaml
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: mon-app
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+    targetRevision: main
+    path: workloads/mon-app
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: mon-app
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
+```

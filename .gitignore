@@ -1,0 +1,9 @@
+# Binaires téléchargés par scripts/validate.sh
+.tools/
+
+# Garde-fous : aucun secret en clair dans Git (seuls les SealedSecret chiffrés y vont).
+# Générer les secrets en clair hors du dépôt ; ces motifs rattrapent les oublis.
+.secrets/
+*.key
+*.pem
+*.unsealed.yaml
