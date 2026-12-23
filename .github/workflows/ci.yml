@@ -1,0 +1,29 @@
+---
+name: 🔎 GitOps CI
+
+# Vérifications automatiques à chaque Pull Request vers main.
+# Une fusion sur main est déployée par Argo CD : rien d'invalide ne doit y arriver.
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 📥 Checkout repository
+        uses: actions/checkout@v4
+
+      - name: 🐍 Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: 📦 Install yamllint
+        run: pip install yamllint==1.38.0
+
+      - name: ✅ Validate manifests (yamllint, kustomize, kubeconform, secrets)
+        run: ./scripts/validate.sh
