@@ -52,6 +52,24 @@ somme SHA-256. `yamllint` est pris dans le `PATH`, sinon lancé via `uvx`.
 du cluster, le dépôt peut donc rester public. Ne jamais committer de secret en clair, même temporairement :
 l'historique Git le garderait.
 
+Chiffrer un secret, depuis la racine du dépôt (aucun accès au cluster nécessaire : `kubeseal` utilise le certificat
+public [`platform/sealed-secrets/pub-cert.crt`](platform/sealed-secrets/pub-cert.crt)) :
+
+```bash
+# Valeurs en clair HORS du dépôt, un fichier KEY=valeur par secret
+mkdir -p -m 700 ~/.rpi-secrets
+$EDITOR ~/.rpi-secrets/mon-secret.env
+
+kubectl create secret generic mon-secret -n mon-app \
+    --from-env-file="$HOME/.rpi-secrets/mon-secret.env" --dry-run=client -o yaml \
+  | kubeseal --cert platform/sealed-secrets/pub-cert.crt -o yaml \
+  > workloads/mon-app/mon-secret.sealedsecret.yaml
+```
+
+Un SealedSecret n'est déchiffrable que sous **son nom et son namespace** : renommer ou déplacer le secret oblige à
+le rechiffrer. La clé privée du contrôleur est sauvegardée dans le vault de Format-Server (rôle `sealed_secrets`) ;
+le contrôleur ne la renouvelle pas automatiquement.
+
 **Namespaces.** Un namespace par application, créé par Argo CD (`CreateNamespace=true`).
 
 **Exposition.** Ingress Traefik en HTTPS avec certificat Let's Encrypt :

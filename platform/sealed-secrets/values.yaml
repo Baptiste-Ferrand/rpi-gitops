@@ -1,0 +1,18 @@
+---
+# Chart sealed-secrets (https://bitnami.github.io/sealed-secrets), Application : apps/sealed-secrets.yaml
+
+# Nom par défaut attendu par kubeseal (--controller-name), dans kube-system (--controller-namespace)
+fullnameOverride: sealed-secrets-controller
+
+# La clé est fournie par Ansible (Format-Server, rôle sealed_secrets, stockée dans le vault) :
+# pas de rotation automatique, sinon les nouvelles clés ne seraient pas sauvegardées.
+# Préfixe du nom de la clé : doit rester égal à sealed_secrets_key_name côté Ansible.
+keyrenewperiod: "0"
+secretName: sealed-secrets-key
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi
