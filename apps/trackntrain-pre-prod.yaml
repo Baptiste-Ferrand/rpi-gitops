@@ -1,0 +1,28 @@
+---
+# Track&Train pré-production : https://pre-prod.trackntrain.fr
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: trackntrain-pre-prod
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+    targetRevision: main
+    path: workloads/trackntrain/overlays/pre-prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: trackntrain-pre-prod
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
