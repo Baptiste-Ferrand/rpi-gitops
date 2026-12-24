@@ -1,5 +1,5 @@
 ---
-# WDAWT développement (branche develop) : https://api-wdawt-dev.coak.fr
+# WDAWT développement (branches develop) : https://wdawt-dev.coak.fr
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:

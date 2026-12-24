@@ -1,5 +1,5 @@
 ---
-# WDAWT développement : https://api-wdawt-dev.coak.fr (branche develop de WDAWT/back)
+# WDAWT développement : https://wdawt-dev.coak.fr (branches develop de WDAWT/front et WDAWT/back)
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: wdawt-dev
@@ -16,6 +16,7 @@ resources:
   - middlewares.yaml
   - ingress-api.yaml
   - ingress-minio.yaml
+  - ingress-front.yaml
 configMapGenerator:
   - name: wdawt-config
     options:
@@ -27,7 +28,7 @@ configMapGenerator:
       # API
       - APP_ENV=dev
       - LOG_LEVEL=INFO
-      # Futur front, et front lancé en local contre cette API
+      # Front, et front lancé en local contre cette API
       - CORS_ORIGINS=https://wdawt-dev.coak.fr,http://localhost:5173
       # L'API n'est joignable que par Traefik : faire confiance à ses en-têtes X-Forwarded-*
       - FORWARDED_ALLOW_IPS=*
@@ -36,7 +37,17 @@ configMapGenerator:
       - S3_PUBLIC_URL=https://s3-wdawt-dev.coak.fr
       - S3_REGION=us-east-1
       - S3_BUCKET=wdawt-dev
-# Version de départ : Image Updater la surcharge ensuite dans l'Application par le dernier tag dev-*
+  # À part : modifier la configuration du front ne redémarre ni l'API ni PostgreSQL
+  - name: wdawt-front-config
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-3"
+    literals:
+      # Adresse publique : c'est le navigateur qui appelle l'API
+      - API_URL=https://api-wdawt-dev.coak.fr
+# Versions de départ : Image Updater les surcharge ensuite dans l'Application par le dernier tag dev-*
 images:
   - name: ghcr.io/wdawt/back
     newTag: dev-20261224160513-3f6039c
+  - name: ghcr.io/wdawt/front
+    newTag: dev-20261224205559-bc31472
