@@ -8,3 +8,4 @@ namespace: argocd
 resources:
   - portfolio.yaml
   - trackntrain-pre-prod.yaml
+  - temp-cleaner.yaml

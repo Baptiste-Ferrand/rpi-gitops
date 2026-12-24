@@ -1,0 +1,28 @@
+---
+# Temp-Cleaner : bot Discord de nettoyage de salon
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: temp-cleaner
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+    targetRevision: main
+    path: workloads/temp-cleaner
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: temp-cleaner
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

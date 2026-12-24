@@ -1,0 +1,44 @@
+---
+# Une seule instance (Recreate) : deux bots connectés en même temps feraient le travail en double.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: temp-cleaner
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  template:
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+        runAsGroup: 10001
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: temp-cleaner
+          image: ghcr.io/baptiste-ferrand/temp-cleaner:latest
+          env:
+            - name: INTERVAL_MINUTES
+              value: "10"
+            - name: MAX_AGE_MINUTES
+              value: "10"
+          # DISCORD_TOKEN, CHANNEL_ID
+          envFrom:
+            - secretRef:
+                name: temp-cleaner
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+          resources:
+            requests:
+              cpu: 10m
+              memory: 48Mi
+            limits:
+              memory: 128Mi
