@@ -1,0 +1,121 @@
+---
+# API FastAPI. Au démarrage : crée les tables manquantes (create_all) et lance la tâche
+# quotidienne des notifications (00:00 UTC) : une seule réplique.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  labels:
+    app.kubernetes.io/component: api
+spec:
+  replicas: 1
+  revisionHistoryLimit: 3
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app.kubernetes.io/component: api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/component: api
+    spec:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          # Tag suivi par Argo CD Image Updater (platform/image-updater/resources/), qui fige le digest
+          image: ghcr.io/track-train/api:pre-release
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            # Sans ENV, l'API démarre en mode « dev » : données en mémoire et compte admin par défaut
+            - name: ENV
+              valueFrom:
+                configMapKeyRef:
+                  name: trackntrain-config
+                  key: ENV
+            - name: ACCESS_TOKEN_EXPIRE_MINUTES
+              valueFrom:
+                configMapKeyRef:
+                  name: trackntrain-config
+                  key: ACCESS_TOKEN_EXPIRE_MINUTES
+            - name: SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: api-secrets
+                  key: SECRET_KEY
+            - name: APP_DB_USER
+              valueFrom:
+                configMapKeyRef:
+                  name: trackntrain-config
+                  key: APP_DB_USER
+            - name: APP_DB_NAME
+              valueFrom:
+                configMapKeyRef:
+                  name: trackntrain-config
+                  key: APP_DB_NAME
+            - name: APP_DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-credentials
+                  key: APP_DB_PASSWORD
+            - name: DATABASE_URL
+              value: postgresql://$(APP_DB_USER):$(APP_DB_PASSWORD)@postgres:5432/$(APP_DB_NAME)
+            # Accès S3 interne ; les URL enregistrées en base utilisent MINIO_PUBLIC_URL
+            - name: MINIO_ENDPOINT
+              value: http://minio:9000
+            - name: MINIO_PUBLIC_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: trackntrain-config
+                  key: MINIO_PUBLIC_URL
+            - name: MINIO_BUCKET_PP
+              valueFrom:
+                configMapKeyRef:
+                  name: trackntrain-config
+                  key: MINIO_BUCKET_PP
+            - name: MINIO_BUCKET_USERS
+              valueFrom:
+                configMapKeyRef:
+                  name: trackntrain-config
+                  key: MINIO_BUCKET_USERS
+            - name: MINIO_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: minio-api-user
+                  key: MINIO_ACCESS_KEY
+            - name: MINIO_SECRET_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: minio-api-user
+                  key: MINIO_SECRET_KEY
+          securityContext:
+            allowPrivilegeEscalation: false
+          # Pas de route de santé dans l'API : le schéma OpenAPI est public et ne touche pas la base
+          startupProbe:
+            httpGet:
+              path: /openapi.json
+              port: http
+            periodSeconds: 5
+            failureThreshold: 36
+          readinessProbe:
+            httpGet:
+              path: /openapi.json
+              port: http
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+            failureThreshold: 3
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 512Mi

@@ -1,7 +1,7 @@
 ---
 # Track&Train : socle commun à tous les environnements (voir overlays/).
 # Attend de l'overlay : le ConfigMap trackntrain-config et les secrets
-# postgres-credentials, minio-root, minio-api-user.
+# postgres-credentials, minio-root, minio-api-user, api-secrets.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 labels:
@@ -18,3 +18,7 @@ resources:
   - minio/service.yaml
   - minio/setup-configmap.yaml
   - minio/setup-job.yaml
+  - api/deployment.yaml
+  - api/service.yaml
+  - front/deployment.yaml
+  - front/service.yaml
