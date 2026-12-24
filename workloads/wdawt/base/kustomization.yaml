@@ -1,14 +1,14 @@
 ---
 # WDAWT : socle commun à tous les environnements (voir overlays/).
-# Attend de l'overlay : le ConfigMap wdawt-config et les secrets
+# Attend de l'overlay : les ConfigMaps wdawt-config et wdawt-front-config, et les secrets
 # postgres-credentials, minio-root, minio-api-user, api-secrets.
 #
 # Ordre de déploiement (sync-wave), chaque étape attend que la précédente soit saine :
 #   -3 configuration et secrets
 #   -2 PostgreSQL et MinIO
 #   -1 migrations Alembic et configuration du bucket (hooks Sync, rejoués à chaque synchronisation)
-#    0 API : si une étape précédente échoue, l'ancienne version reste en place
-# Pas de hook PostSync ni d'étape après l'API : Argo CD attendrait qu'elle soit saine, et une version
+#    0 API et front : si une étape précédente échoue, les anciennes versions restent en place
+# Pas de hook PostSync ni d'étape après celle-ci : Argo CD attendrait qu'elle soit saine, et une version
 # cassée bloquerait le déploiement de son correctif.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -29,3 +29,5 @@ resources:
   - api/migrate-job.yaml
   - api/deployment.yaml
   - api/service.yaml
+  - front/deployment.yaml
+  - front/service.yaml
