@@ -1,0 +1,42 @@
+---
+# WDAWT développement : https://api-wdawt-dev.coak.fr (branche develop de WDAWT/back)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: wdawt-dev
+labels:
+  - pairs:
+      app.kubernetes.io/instance: wdawt-dev
+    includeSelectors: true
+resources:
+  - ../../base
+  - postgres-credentials.sealedsecret.yaml
+  - minio-root.sealedsecret.yaml
+  - minio-api-user.sealedsecret.yaml
+  - api-secrets.sealedsecret.yaml
+  - middlewares.yaml
+  - ingress-api.yaml
+  - ingress-minio.yaml
+configMapGenerator:
+  - name: wdawt-config
+    options:
+      annotations:
+        argocd.argoproj.io/sync-wave: "-3"
+    literals:
+      - APP_DB_USER=wdawt
+      - APP_DB_NAME=wdawt-dev
+      # API
+      - APP_ENV=dev
+      - LOG_LEVEL=INFO
+      # Futur front, et front lancé en local contre cette API
+      - CORS_ORIGINS=https://wdawt-dev.coak.fr,http://localhost:5173
+      # L'API n'est joignable que par Traefik : faire confiance à ses en-têtes X-Forwarded-*
+      - FORWARDED_ALLOW_IPS=*
+      # Images : accès interne pour l'API, adresse publique pour les navigateurs
+      - S3_ENDPOINT_URL=http://minio:9000
+      - S3_PUBLIC_URL=https://s3-wdawt-dev.coak.fr
+      - S3_REGION=us-east-1
+      - S3_BUCKET=wdawt-dev
+# Version de départ : Image Updater la surcharge ensuite dans l'Application par le dernier tag dev-*
+images:
+  - name: ghcr.io/wdawt/back
+    newTag: dev-20261224160513-3f6039c

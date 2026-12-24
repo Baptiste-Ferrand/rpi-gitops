@@ -1,0 +1,16 @@
+---
+# WDAWT dev : redéployé à chaque fusion sur develop. La CI publie un tag unique dev-<date UTC>-<sha> :
+# le dernier par ordre alphabétique est le commit le plus récent (le tag mobile « dev » est ignoré).
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: wdawt-dev
+spec:
+  applicationRefs:
+    - namePattern: wdawt-dev
+      images:
+        - alias: back
+          imageName: ghcr.io/wdawt/back
+          commonUpdateSettings:
+            updateStrategy: alphabetical
+            allowTags: 'regexp:^dev-\d{14}-[0-9a-f]{7}$'

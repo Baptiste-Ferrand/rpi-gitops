@@ -21,6 +21,9 @@ depuis [Format-Server](https://github.com/Baptiste-Ferrand/Format-Server).
 | Track&Train pré-prod — API | <https://api-pre-prod.trackntrain.fr> (documentation : `/docs`) |
 | Track&Train pré-prod — MinIO (API S3) | <https://minio.trackntrain.fr> : lecture publique des images, sans listage |
 | Track&Train pré-prod — console MinIO, PostgreSQL | non exposés : `kubectl port-forward -n trackntrain-pre-prod svc/minio 9001` ou `svc/postgres 5432` (secrets dans `~/.rpi-secrets/trackntrain-pre-prod/`) |
+| WDAWT dev — API | <https://api-wdawt-dev.coak.fr> (documentation : `/docs`, version déployée : `/health/live`) |
+| WDAWT dev — images (API S3) | <https://s3-wdawt-dev.coak.fr> : lecture publique des images, sans listage |
+| WDAWT dev — console MinIO, PostgreSQL | non exposés : `kubectl port-forward -n wdawt-dev svc/minio 9001` ou `svc/postgres 5432` (secrets dans `~/.rpi-secrets/wdawt-dev/`) |
 
 ## Fonctionnement
 

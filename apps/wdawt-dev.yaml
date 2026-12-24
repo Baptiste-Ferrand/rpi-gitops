@@ -1,0 +1,29 @@
+---
+# WDAWT développement (branche develop) : https://api-wdawt-dev.coak.fr
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: wdawt-dev
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+    targetRevision: main
+    path: workloads/wdawt/overlays/dev
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: wdawt-dev
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      # Peu de reprises : une synchronisation en échec retarde le déploiement du correctif
+      limit: 2
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m

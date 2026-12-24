@@ -9,3 +9,4 @@ resources:
   - portfolio.yaml
   - trackntrain-pre-prod.yaml
   - temp-cleaner.yaml
+  - wdawt-dev.yaml
