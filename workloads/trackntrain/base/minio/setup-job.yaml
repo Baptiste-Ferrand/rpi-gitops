@@ -51,7 +51,7 @@ spec:
               cpu: 10m
               memory: 32Mi
             limits:
-              memory: 128Mi
+              memory: 256Mi  # 128Mi : OOMKilled constaté sur le même job de WDAWT
           volumeMounts:
             - name: scripts
               mountPath: /scripts
