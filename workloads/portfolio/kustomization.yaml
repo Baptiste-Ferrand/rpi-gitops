@@ -1,0 +1,15 @@
+---
+# Portfolio : site statique (nginx), https://whoami.coak.fr
+# Image mise à jour automatiquement par Argo CD Image Updater (platform/image-updater/resources/portfolio.yaml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: portfolio
+labels:
+  - pairs:
+      app.kubernetes.io/name: portfolio
+      app.kubernetes.io/part-of: portfolio
+    includeSelectors: true
+resources:
+  - deployment.yaml
+  - service.yaml
+  - ingress.yaml

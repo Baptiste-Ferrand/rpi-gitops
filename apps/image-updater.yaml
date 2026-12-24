@@ -1,0 +1,38 @@
+---
+# Argo CD Image Updater : mise à jour automatique des images (remplace Watchtower).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: image-updater
+  namespace: argocd
+  annotations:
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  project: default
+  sources:
+    - repoURL: https://argoproj.github.io/argo-helm
+      chart: argocd-image-updater
+      targetRevision: 1.5.4
+      helm:
+        releaseName: argocd-image-updater
+        valueFiles:
+          - $values/platform/image-updater/values.yaml
+    - repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+      targetRevision: main
+      path: platform/image-updater/resources
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: argocd
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
