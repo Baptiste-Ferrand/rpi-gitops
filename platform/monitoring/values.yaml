@@ -99,6 +99,11 @@ grafana:
     analytics:
       reporting_enabled: false
       check_for_updates: false
+  # Grafana ne supprime jamais seul une source provisionnée retirée de la configuration :
+  # source Alertmanager créée au premier déploiement, avant sa désactivation
+  deleteDatasources:
+    - name: Alertmanager
+      orgId: 1
   # Logs des pods (apps/loki.yaml). uid fixe : référencé par les tableaux de bord versionnés
   additionalDataSources:
     - name: Loki

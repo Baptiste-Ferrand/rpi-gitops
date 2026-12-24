@@ -15,7 +15,10 @@ loki:
     type: filesystem
   schemaConfig:
     configs:
-      - from: "2026-12-24"
+      # Date passée : à son démarrage, Alloy envoie aussi les lignes déjà présentes dans les pods.
+      # Une ligne antérieure au début du schéma fait rejeter tout son lot (erreur 500), lignes récentes comprises.
+      # (Les lignes de plus de 7 jours restent refusées : reject_old_samples.)
+      - from: "2024-01-01"
         store: tsdb
         object_store: filesystem
         schema: v13
