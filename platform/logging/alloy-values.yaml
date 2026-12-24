@@ -1,0 +1,116 @@
+---
+# Chart alloy (https://grafana.github.io/helm-charts), Application : apps/alloy.yaml
+# Collecte les logs de tous les pods via l'API Kubernetes et les envoie à Loki.
+
+controller:
+  # Un seul nœud : une instance suffit (lecture des logs par l'API, pas par le disque du nœud)
+  type: deployment
+  replicas: 1
+
+alloy:
+  configMap:
+    content: |-
+      // Tous les pods du cluster
+      discovery.kubernetes "pods" {
+        role = "pod"
+      }
+
+      // Labels Loki : namespace, pod, conteneur, application, composant
+      discovery.relabel "pods" {
+        targets = discovery.kubernetes.pods.targets
+
+        rule {
+          source_labels = ["__meta_kubernetes_namespace"]
+          target_label  = "namespace"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_name"]
+          target_label  = "pod"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_container_name"]
+          target_label  = "container"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_name"]
+          target_label  = "app"
+        }
+        rule {
+          source_labels = ["__meta_kubernetes_pod_label_app_kubernetes_io_component"]
+          target_label  = "component"
+        }
+      }
+
+      loki.source.kubernetes "pods" {
+        targets    = discovery.relabel.pods.output
+        forward_to = [loki.process.secrets.receiver]
+      }
+
+      // Aucun secret ne doit être stocké dans Loki
+      loki.process "secrets" {
+        // L'API Track&Train affiche DATABASE_URL (avec le mot de passe) à chaque démarrage
+        stage.drop {
+          expression          = "DEBUG DATABASE_URL"
+          drop_counter_reason = "secret"
+        }
+        // Filet de sécurité : mot de passe de toute URL de connexion (scheme://utilisateur:motdepasse@hôte)
+        stage.replace {
+          expression = "[a-zA-Z][a-zA-Z0-9+.-]*://[^:/\\s@]+:([^@\\s]+)@"
+          replace    = "***"
+        }
+        forward_to = [loki.write.default.receiver]
+      }
+
+      loki.write "default" {
+        endpoint {
+          url = "http://loki.logging.svc.cluster.local:3100/loki/api/v1/push"
+        }
+      }
+
+  # Pas besoin des dossiers de logs du nœud
+  mounts:
+    varlog: false
+    dockercontainers: false
+
+  securityContext:
+    runAsNonRoot: true
+    runAsUser: 473
+    runAsGroup: 473
+    allowPrivilegeEscalation: false
+    capabilities:
+      drop: ["ALL"]
+    seccompProfile:
+      type: RuntimeDefault
+
+  resources:
+    requests:
+      cpu: 20m
+      memory: 96Mi
+    limits:
+      memory: 256Mi
+
+configReloader:
+  resources:
+    requests:
+      cpu: 5m
+      memory: 16Mi
+    limits:
+      memory: 64Mi
+
+# Métriques d'Alloy collectées par Prometheus (kube-prometheus-stack)
+serviceMonitor:
+  enabled: true
+
+# Droits minimaux : découverte des pods et lecture de leurs logs.
+# Les règles par défaut du chart donnent aussi la lecture de tous les Secrets du cluster.
+# (Le chart concatène rules et clusterRules dans le ClusterRole : aucune des deux listes ne doit être vide.)
+rbac:
+  create: true
+  rules:
+    - apiGroups: [""]
+      resources: ["pods", "pods/log"]
+      verbs: ["get", "list", "watch"]
+  clusterRules:
+    - apiGroups: [""]
+      resources: ["namespaces"]
+      verbs: ["get", "list", "watch"]

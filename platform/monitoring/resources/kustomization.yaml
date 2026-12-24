@@ -6,3 +6,12 @@ namespace: monitoring
 resources:
   # Identifiants admin Grafana (clés admin-user / admin-password)
   - grafana-admin.sealedsecret.yaml
+# Tableaux de bord versionnés, chargés par le sidecar Grafana (label grafana_dashboard)
+configMapGenerator:
+  - name: grafana-dashboard-temp-cleaner
+    files:
+      - dashboards/temp-cleaner.json
+    options:
+      disableNameSuffixHash: true
+      labels:
+        grafana_dashboard: "1"
