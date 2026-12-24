@@ -1,0 +1,55 @@
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: minio-setup
+data:
+  setup.sh: |
+    #!/bin/sh
+    set -eu
+    mc alias set local "$MINIO_URL" "$MINIO_ROOT_USER" "$MINIO_ROOT_PASSWORD" >/dev/null
+
+    # Buckets publics : GetObject anonyme uniquement
+    for bucket in $MINIO_PUBLIC_BUCKETS; do
+      mc mb --ignore-existing "local/$bucket"
+      cat > /tmp/public-read.json <<EOP
+    {
+      "Version": "2012-10-17",
+      "Statement": [{
+        "Effect": "Allow",
+        "Principal": {"AWS": ["*"]},
+        "Action": ["s3:GetObject"],
+        "Resource": ["arn:aws:s3:::$bucket/*"]
+      }]
+    }
+    EOP
+      mc anonymous set-json /tmp/public-read.json "local/$bucket"
+    done
+
+    # Politique de l'API : lecture/écriture limitée à ses buckets
+    resources=""
+    for bucket in $MINIO_API_BUCKETS; do
+      mc mb --ignore-existing "local/$bucket"
+      resources="$resources\"arn:aws:s3:::$bucket\",\"arn:aws:s3:::$bucket/*\","
+    done
+    cat > /tmp/api-policy.json <<EOP
+    {
+      "Version": "2012-10-17",
+      "Statement": [{
+        "Effect": "Allow",
+        "Action": [
+          "s3:GetBucketLocation", "s3:ListBucket", "s3:ListBucketMultipartUploads",
+          "s3:GetObject", "s3:PutObject", "s3:DeleteObject",
+          "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"
+        ],
+        "Resource": [${resources%,}]
+      }]
+    }
+    EOP
+    mc admin policy create local trackntrain-api /tmp/api-policy.json
+
+    mc admin user add local "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" >/dev/null
+    if ! mc admin user info local "$MINIO_ACCESS_KEY" | grep -q trackntrain-api; then
+      mc admin policy attach local trackntrain-api --user "$MINIO_ACCESS_KEY"
+    fi
+    echo "MinIO configuré"

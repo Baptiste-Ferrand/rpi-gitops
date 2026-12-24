@@ -1,0 +1,18 @@
+---
+# Exécuté une seule fois par l'image postgres, au premier démarrage (volume vide) :
+# crée le rôle applicatif et sa base, dont il est propriétaire (l'API crée ses tables au démarrage).
+# Le superutilisateur « postgres » ne sert qu'à l'administration.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: postgres-init
+data:
+  01-app-database.sh: |
+    #!/bin/bash
+    set -euo pipefail
+    psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname postgres \
+      -v app_user="$APP_DB_USER" -v app_db="$APP_DB_NAME" -v app_password="$APP_DB_PASSWORD" <<'EOSQL'
+    CREATE ROLE :"app_user" LOGIN PASSWORD :'app_password';
+    CREATE DATABASE :"app_db" OWNER :"app_user";
+    REVOKE ALL ON DATABASE :"app_db" FROM PUBLIC;
+    EOSQL

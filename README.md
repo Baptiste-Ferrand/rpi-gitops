@@ -15,6 +15,9 @@ depuis [Format-Server](https://github.com/Baptiste-Ferrand/Format-Server).
 | Argo CD | <https://argocd.coak.fr> |
 | Grafana | <https://grafana.coak.fr> (identifiants : SealedSecret `monitoring/grafana-admin`) |
 | Prometheus | non exposé : `kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090` |
+| Portfolio | <https://whoami.coak.fr> |
+| Track&Train pré-prod — MinIO (API S3) | <https://minio.trackntrain.fr> : lecture publique des images, sans listage |
+| Track&Train pré-prod — console MinIO, PostgreSQL | non exposés : `kubectl port-forward -n trackntrain-pre-prod svc/minio 9001` ou `svc/postgres 5432` (secrets dans `~/.rpi-secrets/trackntrain-pre-prod/`) |
 
 ## Fonctionnement
 
@@ -30,6 +33,7 @@ des ressources retirées du dépôt (`prune`) et correction des modifications fa
 apps/          1 fichier = 1 Application Argo CD (lu par l'app racine)
 platform/      réglages (values) des charts Helm externes : sealed-secrets, image-updater, monitoring
 workloads/     applications maison, en Kustomize (un dossier par application)
+               base/ + overlays/<environnement>/ quand l'application a plusieurs environnements
 scripts/       validate.sh : validation, identique en local et en CI
 ```
 

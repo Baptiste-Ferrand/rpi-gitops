@@ -1,0 +1,25 @@
+---
+# Track&Train pré-production : https://pre-prod.trackntrain.fr
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: trackntrain-pre-prod
+labels:
+  - pairs:
+      app.kubernetes.io/instance: trackntrain-pre-prod
+    includeSelectors: true
+resources:
+  - ../../base
+  - postgres-credentials.sealedsecret.yaml
+  - minio-root.sealedsecret.yaml
+  - minio-api-user.sealedsecret.yaml
+  - ingress-minio.yaml
+configMapGenerator:
+  - name: trackntrain-config
+    literals:
+      - APP_DB_USER=trackntrain
+      - APP_DB_NAME=trackntrain-pre-prod
+      # Buckets lisibles publiquement (lecture d'objet seule). Les deux derniers datent d'avant
+      # le renommage des buckets en V1 : conservés en lecture seule, l'API ne les utilise plus.
+      - MINIO_PUBLIC_BUCKETS=trackntrainpp-pre-prod trackntrainusers-pre-prod trackntrain-profile-picture trackntrain-user-picture
+      # Buckets accessibles en écriture par l'API
+      - MINIO_API_BUCKETS=trackntrainpp-pre-prod trackntrainusers-pre-prod
