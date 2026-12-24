@@ -7,6 +7,9 @@ ignore: |
 rules:
   line-length:
     max: 160
+    # Valeurs chiffrées par kubeseal : une ligne par clé, forcément longue
+    ignore: |
+      *.sealedsecret.yaml
   truthy:
     allowed-values: ["true", "false"]
     check-keys: false

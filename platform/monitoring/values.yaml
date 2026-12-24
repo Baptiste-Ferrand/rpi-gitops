@@ -1,0 +1,124 @@
+---
+# Chart kube-prometheus-stack (https://prometheus-community.github.io/helm-charts), Application : apps/monitoring.yaml
+# Prometheus + Grafana + node-exporter + kube-state-metrics, dimensionnés pour un Raspberry Pi 4 (k3s, 1 nœud).
+
+# Pas d'alerting pour l'instant
+alertmanager:
+  enabled: false
+
+# k3s regroupe ces composants dans un seul processus : leurs métriques ne sont pas joignables
+# séparément, ils apparaîtraient en panne en permanence.
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
+defaultRules:
+  rules:
+    alertmanager: false
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 20m
+      memory: 64Mi
+    limits:
+      memory: 256Mi
+
+prometheus:
+  # Non exposé sur Internet : kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090
+  ingress:
+    enabled: false
+  prometheusSpec:
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    retention: 15d
+    retentionSize: 8GB
+    # Prendre en compte les ServiceMonitor / PodMonitor / règles de toutes les applications du dépôt
+    serviceMonitorSelectorNilUsesHelmValues: false
+    podMonitorSelectorNilUsesHelmValues: false
+    ruleSelectorNilUsesHelmValues: false
+    probeSelectorNilUsesHelmValues: false
+    resources:
+      requests:
+        cpu: 100m
+        memory: 400Mi
+      limits:
+        memory: 1536Mi
+    # Volume créé par le StatefulSet (non suivi par Argo CD : jamais supprimé par un prune)
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes: ["ReadWriteOnce"]
+          resources:
+            requests:
+              storage: 10Gi
+
+grafana:
+  # Pas de pod de test Helm
+  testFramework:
+    enabled: false
+  admin:
+    existingSecret: grafana-admin
+    userKey: admin-user
+    passwordKey: admin-password
+  defaultDashboardsTimezone: browser
+  # Volume RWO : ne pas faire tourner deux Grafana en même temps
+  deploymentStrategy:
+    type: Recreate
+  persistence:
+    enabled: true
+    storageClassName: local-path
+    size: 1Gi
+    annotations:
+      argocd.argoproj.io/sync-options: Prune=false,Delete=false
+  ingress:
+    enabled: true
+    ingressClassName: traefik
+    hosts:
+      - grafana.coak.fr
+    annotations:
+      traefik.ingress.kubernetes.io/router.entrypoints: websecure
+      traefik.ingress.kubernetes.io/router.tls: "true"
+      traefik.ingress.kubernetes.io/router.tls.certresolver: letsencrypt
+  grafana.ini:
+    server:
+      root_url: https://grafana.coak.fr
+    users:
+      allow_sign_up: false
+    auth.anonymous:
+      enabled: false
+    analytics:
+      reporting_enabled: false
+      check_for_updates: false
+  # Tableaux de bord fournis par les autres applications (ConfigMap labellisées grafana_dashboard)
+  sidecar:
+    dashboards:
+      searchNamespace: ALL
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      memory: 512Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 32Mi
+    limits:
+      memory: 128Mi
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 10m
+      memory: 16Mi
+    limits:
+      memory: 64Mi
