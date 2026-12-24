@@ -1,0 +1,17 @@
+---
+# Temp-Cleaner : bot Discord qui supprime les messages anciens d'un salon (aucun port exposé).
+# Image mise à jour automatiquement par Argo CD Image Updater (platform/image-updater/resources/temp-cleaner.yaml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: temp-cleaner
+labels:
+  - pairs:
+      app.kubernetes.io/name: temp-cleaner
+      app.kubernetes.io/part-of: temp-cleaner
+    includeSelectors: true
+resources:
+  - deployment.yaml
+  - temp-cleaner.sealedsecret.yaml
+images:
+  - name: ghcr.io/baptiste-ferrand/temp-cleaner
+    newTag: latest

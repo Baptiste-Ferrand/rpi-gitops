@@ -1,0 +1,14 @@
+---
+# Temp-Cleaner : redéployé à chaque nouvelle image publiée sous le tag latest (push sur main)
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: temp-cleaner
+spec:
+  applicationRefs:
+    - namePattern: temp-cleaner
+      images:
+        - alias: temp-cleaner
+          imageName: ghcr.io/baptiste-ferrand/temp-cleaner:latest
+          commonUpdateSettings:
+            updateStrategy: digest
