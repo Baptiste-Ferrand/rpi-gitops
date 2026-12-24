@@ -1,0 +1,18 @@
+---
+# Track&Train pré-prod : API et front redéployés à chaque nouvelle image publiée sous le tag pre-release
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: trackntrain-pre-prod
+spec:
+  applicationRefs:
+    - namePattern: trackntrain-pre-prod
+      images:
+        - alias: api
+          imageName: ghcr.io/track-train/api:pre-release
+          commonUpdateSettings:
+            updateStrategy: digest
+        - alias: front
+          imageName: ghcr.io/track-train/front:pre-release
+          commonUpdateSettings:
+            updateStrategy: digest

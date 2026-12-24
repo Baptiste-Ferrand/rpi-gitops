@@ -12,7 +12,10 @@ resources:
   - postgres-credentials.sealedsecret.yaml
   - minio-root.sealedsecret.yaml
   - minio-api-user.sealedsecret.yaml
+  - api-secrets.sealedsecret.yaml
   - ingress-minio.yaml
+  - ingress-api.yaml
+  - ingress-front.yaml
 configMapGenerator:
   - name: trackntrain-config
     literals:
@@ -23,3 +26,17 @@ configMapGenerator:
       - MINIO_PUBLIC_BUCKETS=trackntrainpp-pre-prod trackntrainusers-pre-prod trackntrain-profile-picture trackntrain-user-picture
       # Buckets accessibles en écriture par l'API
       - MINIO_API_BUCKETS=trackntrainpp-pre-prod trackntrainusers-pre-prod
+      # API
+      - ENV=preprod
+      - ACCESS_TOKEN_EXPIRE_MINUTES=120
+      - MINIO_PUBLIC_URL=https://minio.trackntrain.fr
+      - MINIO_BUCKET_PP=trackntrainpp-pre-prod
+      - MINIO_BUCKET_USERS=trackntrainusers-pre-prod
+      # Front
+      - VITE_APP_API_URL=https://api-pre-prod.trackntrain.fr
+# Tags suivis par Argo CD Image Updater, qui surcharge ces images par leur digest dans l'Application
+images:
+  - name: ghcr.io/track-train/api
+    newTag: pre-release
+  - name: ghcr.io/track-train/front
+    newTag: pre-release

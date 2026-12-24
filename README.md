@@ -16,6 +16,8 @@ depuis [Format-Server](https://github.com/Baptiste-Ferrand/Format-Server).
 | Grafana | <https://grafana.coak.fr> (identifiants : SealedSecret `monitoring/grafana-admin`) |
 | Prometheus | non exposé : `kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090` |
 | Portfolio | <https://whoami.coak.fr> |
+| Track&Train pré-prod — front | <https://pre-prod.trackntrain.fr> |
+| Track&Train pré-prod — API | <https://api-pre-prod.trackntrain.fr> (documentation : `/docs`) |
 | Track&Train pré-prod — MinIO (API S3) | <https://minio.trackntrain.fr> : lecture publique des images, sans listage |
 | Track&Train pré-prod — console MinIO, PostgreSQL | non exposés : `kubectl port-forward -n trackntrain-pre-prod svc/minio 9001` ou `svc/postgres 5432` (secrets dans `~/.rpi-secrets/trackntrain-pre-prod/`) |
 
