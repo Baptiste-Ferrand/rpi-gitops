@@ -1,0 +1,8 @@
+---
+# Ressources complémentaires du chart kube-prometheus-stack (3e source de apps/monitoring.yaml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: monitoring
+resources:
+  # Identifiants admin Grafana (clés admin-user / admin-password)
+  - grafana-admin.sealedsecret.yaml

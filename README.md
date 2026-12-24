@@ -10,7 +10,11 @@ depuis [Format-Server](https://github.com/Baptiste-Ferrand/Format-Server).
 | Ansible ([Format-Server](https://github.com/Baptiste-Ferrand/Format-Server)) | Raspberry Pi, k3s, Traefik, Argo CD, application racine `root` |
 | Argo CD (ce dépôt) | Applications et leurs dépendances dans Kubernetes |
 
-Interface Argo CD : <https://argocd.coak.fr>
+| Service | Accès |
+|---|---|
+| Argo CD | <https://argocd.coak.fr> |
+| Grafana | <https://grafana.coak.fr> (identifiants : SealedSecret `monitoring/grafana-admin`) |
+| Prometheus | non exposé : `kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090` |
 
 ## Fonctionnement
 

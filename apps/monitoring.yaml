@@ -1,0 +1,43 @@
+---
+# Monitoring : Prometheus, Grafana (https://grafana.coak.fr), node-exporter, kube-state-metrics.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: monitoring
+  namespace: argocd
+  annotations:
+    # Après sealed-secrets (identifiants Grafana), avant les applications qui déclarent des ServiceMonitor
+    argocd.argoproj.io/sync-wave: "-5"
+spec:
+  project: default
+  sources:
+    - repoURL: https://prometheus-community.github.io/helm-charts
+      chart: kube-prometheus-stack
+      targetRevision: 96.9.5
+      helm:
+        releaseName: kube-prometheus-stack
+        valueFiles:
+          - $values/platform/monitoring/values.yaml
+    - repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+      targetRevision: main
+      path: platform/monitoring/resources
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+      # CRD de prometheus-operator trop volumineuses pour l'annotation last-applied (apply client)
+      - ServerSideApply=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
