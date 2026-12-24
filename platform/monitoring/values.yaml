@@ -20,6 +20,9 @@ kubeEtcd:
 defaultRules:
   rules:
     alertmanager: false
+  disabled:
+    # Toujours vraie sans Alertmanager
+    PrometheusNotConnectedToAlertmanagers: true
 
 prometheusOperator:
   resources:
@@ -100,6 +103,17 @@ grafana:
   sidecar:
     dashboards:
       searchNamespace: ALL
+    datasources:
+      # Pas d'Alertmanager déployé : pas de source de données correspondante
+      alertmanager:
+        enabled: false
+    # Conteneurs annexes (chargement des dashboards et sources de données)
+    resources:
+      requests:
+        cpu: 5m
+        memory: 64Mi
+      limits:
+        memory: 160Mi
   resources:
     requests:
       cpu: 50m
