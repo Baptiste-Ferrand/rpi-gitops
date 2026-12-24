@@ -1,0 +1,18 @@
+---
+# La console (9001) n'est pas exposée : y accéder par port-forward.
+apiVersion: v1
+kind: Service
+metadata:
+  name: minio
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2"
+spec:
+  ports:
+    - name: api
+      port: 9000
+      targetPort: api
+    - name: console
+      port: 9001
+      targetPort: console
+  selector:
+    app.kubernetes.io/component: minio
