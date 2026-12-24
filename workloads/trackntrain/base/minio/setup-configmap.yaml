@@ -49,7 +49,9 @@ data:
     mc admin policy create local trackntrain-api /tmp/api-policy.json
 
     mc admin user add local "$MINIO_ACCESS_KEY" "$MINIO_SECRET_KEY" >/dev/null
-    if ! mc admin user info local "$MINIO_ACCESS_KEY" | grep -q trackntrain-api; then
-      mc admin policy attach local trackntrain-api --user "$MINIO_ACCESS_KEY"
-    fi
+    # Pas de grep dans l'image mc : test par motif du shell
+    case "$(mc admin user info local "$MINIO_ACCESS_KEY" --json)" in
+      *'"policyName":'*trackntrain-api*) echo "Politique trackntrain-api déjà attachée" ;;
+      *) mc admin policy attach local trackntrain-api --user "$MINIO_ACCESS_KEY" ;;
+    esac
     echo "MinIO configuré"
