@@ -14,6 +14,7 @@ depuis [Format-Server](https://github.com/Baptiste-Ferrand/Format-Server).
 |---|---|
 | Argo CD | <https://argocd.coak.fr> |
 | Grafana | <https://grafana.coak.fr> (identifiants : SealedSecret `monitoring/grafana-admin`) |
+| Logs (Loki) | dans Grafana : menu *Explore*, source *Loki* (ex. `{namespace="temp-cleaner"}`), et tableau de bord *Temp-Cleaner*. Loki n'est pas exposé ; rétention 7 jours |
 | Prometheus | non exposé : `kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090` |
 | Portfolio | <https://whoami.coak.fr> |
 | Track&Train pré-prod — front | <https://pre-prod.trackntrain.fr> |
@@ -33,7 +34,7 @@ des ressources retirées du dépôt (`prune`) et correction des modifications fa
 
 ```
 apps/          1 fichier = 1 Application Argo CD (lu par l'app racine)
-platform/      réglages (values) des charts Helm externes : sealed-secrets, image-updater, monitoring
+platform/      réglages (values) des charts Helm externes : sealed-secrets, image-updater, monitoring, logging (Loki, Alloy)
 workloads/     applications maison, en Kustomize (un dossier par application)
                base/ + overlays/<environnement>/ quand l'application a plusieurs environnements
 scripts/       validate.sh : validation, identique en local et en CI

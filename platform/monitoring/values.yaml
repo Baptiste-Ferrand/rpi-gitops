@@ -99,6 +99,15 @@ grafana:
     analytics:
       reporting_enabled: false
       check_for_updates: false
+  # Logs des pods (apps/loki.yaml). uid fixe : référencé par les tableaux de bord versionnés
+  additionalDataSources:
+    - name: Loki
+      uid: loki
+      type: loki
+      access: proxy
+      url: http://loki.logging.svc.cluster.local:3100
+      jsonData:
+        maxLines: 1000
   # Tableaux de bord fournis par les autres applications (ConfigMap labellisées grafana_dashboard)
   sidecar:
     dashboards:
