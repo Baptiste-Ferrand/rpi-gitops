@@ -1,0 +1,19 @@
+---
+# Chart argocd-image-updater (https://argoproj.github.io/argo-helm), Application : apps/image-updater.yaml
+# Remplace Watchtower : redéploie une application quand l'image de son tag suivi change dans le registre.
+# Configuration par application : ressources ImageUpdater dans platform/image-updater/resources/.
+
+config:
+  log.level: info
+
+metrics:
+  enabled: true
+  serviceMonitor:
+    enabled: true
+
+resources:
+  requests:
+    cpu: 10m
+    memory: 32Mi
+  limits:
+    memory: 128Mi

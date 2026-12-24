@@ -1,0 +1,14 @@
+---
+# Portfolio : redéployé à chaque nouvelle image publiée sous le tag pre-release
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: portfolio
+spec:
+  applicationRefs:
+    - namePattern: portfolio
+      images:
+        - alias: portfolio
+          imageName: ghcr.io/baptiste-ferrand/portfolio:pre-release
+          commonUpdateSettings:
+            updateStrategy: digest

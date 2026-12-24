@@ -1,0 +1,9 @@
+---
+# Une ressource ImageUpdater par application suivie (3e source de apps/image-updater.yaml).
+# Méthode « argocd » (par défaut) : l'image est écrite dans l'Application, dans le cluster ;
+# l'app root (Format-Server) ignore ce champ pour que selfHeal ne l'efface pas.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: argocd
+resources:
+  - portfolio.yaml
