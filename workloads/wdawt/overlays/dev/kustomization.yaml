@@ -37,6 +37,13 @@ configMapGenerator:
       - S3_PUBLIC_URL=https://s3-wdawt-dev.coak.fr
       - S3_REGION=us-east-1
       - S3_BUCKET=wdawt-dev
+      # E-mails, envoyés par Mailjet. Ses clés sont dans api-secrets.
+      # SITE_URL : le front, où mènent les liens des e-mails
+      - SITE_URL=https://wdawt-dev.coak.fr
+      - SMTP_HOST=in-v3.mailjet.com
+      - SMTP_PORT=587
+      - SMTP_SECURITY=starttls
+      - EMAIL_FROM=no-reply@mail.wdawt.coak.fr
   # À part : modifier la configuration du front ne redémarre ni l'API ni PostgreSQL
   - name: wdawt-front-config
     options:
