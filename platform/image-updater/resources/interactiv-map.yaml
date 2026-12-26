@@ -1,0 +1,14 @@
+---
+# Carte interactive : redéployée à chaque nouvelle image publiée sous le tag main (fusion sur main)
+apiVersion: argocd-image-updater.argoproj.io/v1alpha1
+kind: ImageUpdater
+metadata:
+  name: interactiv-map
+spec:
+  applicationRefs:
+    - namePattern: interactiv-map
+      images:
+        - alias: interactiv-map
+          imageName: ghcr.io/baptiste-ferrand/interactiv-map:main
+          commonUpdateSettings:
+            updateStrategy: digest

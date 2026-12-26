@@ -10,3 +10,4 @@ resources:
   - trackntrain-pre-prod.yaml
   - temp-cleaner.yaml
   - wdawt-dev.yaml
+  - interactiv-map.yaml
