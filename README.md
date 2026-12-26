@@ -17,6 +17,7 @@ depuis [Format-Server](https://github.com/Baptiste-Ferrand/Format-Server).
 | Logs (Loki) | dans Grafana : menu *Explore*, source *Loki* (ex. `{namespace="temp-cleaner"}`), et tableau de bord *Temp-Cleaner*. Loki n'est pas exposé ; rétention 7 jours |
 | Prometheus | non exposé : `kubectl port-forward -n monitoring svc/kube-prometheus-stack-prometheus 9090` |
 | Portfolio | <https://whoami.coak.fr> |
+| Carte interactive (FOR ENGAGEMENT) | <https://for-engagement.coak.fr> |
 | Track&Train pré-prod — front | <https://pre-prod.trackntrain.fr> |
 | Track&Train pré-prod — API | <https://api-pre-prod.trackntrain.fr> (documentation : `/docs`) |
 | Track&Train pré-prod — MinIO (API S3) | <https://minio.trackntrain.fr> : lecture publique des images, sans listage |

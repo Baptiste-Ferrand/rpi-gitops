@@ -1,0 +1,28 @@
+---
+# Carte interactive FOR ENGAGEMENT : https://for-engagement.coak.fr
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: interactiv-map
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/Baptiste-Ferrand/rpi-gitops.git
+    targetRevision: main
+    path: workloads/interactiv-map
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: interactiv-map
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true
+    retry:
+      limit: 5
+      backoff:
+        duration: 30s
+        factor: 2
+        maxDuration: 5m
