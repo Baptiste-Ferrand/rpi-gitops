@@ -37,6 +37,9 @@ configMapGenerator:
       - S3_PUBLIC_URL=https://s3-wdawt-dev.coak.fr
       - S3_REGION=us-east-1
       - S3_BUCKET=wdawt-dev
+      # Adresse publique de l'API (même valeur que API_URL du front), sans chemin ni slash final.
+      # Obligatoire à partir du back v0.9.0, pour l'API et pour les migrations
+      - API_PUBLIC_URL=https://api-wdawt-dev.coak.fr
       # E-mails, envoyés par Mailjet. Ses clés sont dans api-secrets.
       # SITE_URL : le front, où mènent les liens des e-mails
       - SITE_URL=https://wdawt-dev.coak.fr
